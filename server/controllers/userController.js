@@ -88,7 +88,13 @@ async function claimReward(req, res) {
       totalBalanceInUSD += balance * rate;
     }
 
-    const reward = totalBalanceInUSD * 0.005; // 0.5%
+    // 👥 Проверяем количество приглашённых друзей
+    const referralCount = user.invitedFriends?.length || 0;
+
+    // 💰 4 или более друзей — 0.5%, иначе — 0.25%
+    const rewardPercentage = referralCount >= 4 ? 0.005 : 0.0025;
+
+    const reward = totalBalanceInUSD * rewardPercentage;
 
     if (reward <= 0)
       return res.status(400).json({ message: 'Insufficient balance to claim reward.' });
